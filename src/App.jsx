@@ -1,0 +1,59 @@
+import { useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import AmbientBackground from './components/AmbientBackground';
+import LockScreen from './components/LockScreen';
+import HeroBanner from './components/HeroBanner';
+import WrappedSection from './components/WrappedSection';
+import QuizGame from './components/QuizGame';
+import BirthdayLetter from './components/BirthdayLetter';
+import GiftVault from './components/GiftVault';
+import Footer from './components/Footer';
+import LoveRibbon from './components/LoveRibbon';
+
+export default function App() {
+  const [isUnlocked, setIsUnlocked] = useState(false);
+
+  const handleUnlock = () => {
+    setIsUnlocked(true);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const handleRelock = () => {
+    setIsUnlocked(false);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-dvh w-full overflow-x-clip bg-[#090612] text-violet-50">
+        <AmbientBackground />
+
+        <AnimatePresence mode="wait">
+          {!isUnlocked ? (
+            <LockScreen key="lock" onUnlock={handleUnlock} />
+          ) : (
+            <motion.main
+              key="experience"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10"
+            >
+              <HeroBanner onRelock={handleRelock} />
+              <LoveRibbon />
+              <WrappedSection />
+              <LoveRibbon reverse />
+              <QuizGame />
+              <LoveRibbon />
+              <BirthdayLetter />
+              <LoveRibbon reverse />
+              <GiftVault />
+              <Footer />
+            </motion.main>
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
+  );
+}

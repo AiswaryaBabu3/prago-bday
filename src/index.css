@@ -1,0 +1,223 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-display: "Syne", "Outfit", system-ui, sans-serif;
+  --font-handwriting: "Caveat", cursive;
+  --font-signature: "Dancing Script", cursive;
+
+  --color-obsidian: #090612;
+  --color-night: #120b24;
+  --color-plum: #1b1035;
+  --color-neon-violet: #a855f7;
+  --color-electric-purple: #c084fc;
+  --color-warm-gold: #f59e0b;
+  --color-soft-gold: #fcd34d;
+  --color-champagne: #fef3c7;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #090612;
+  color: #f5f3ff;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Subtle film grain texture for depth */
+.noise-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 0.75px, transparent 0.75px);
+  background-size: 24px 24px;
+}
+
+/* Glassmorphism surfaces */
+.glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 17, 56, 0.72) 0%,
+    rgba(13, 9, 26, 0.84) 100%
+  );
+  border: 1px solid rgba(192, 132, 252, 0.22);
+  box-shadow:
+    0 20px 60px -20px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(245, 158, 11, 0.05) inset;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.glass-pill {
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(192, 132, 252, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Gold & violet text shimmer */
+.text-gradient-gold-violet {
+  background: linear-gradient(110deg, #fde68a 0%, #f59e0b 28%, #c084fc 68%, #f5d0fe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-gold {
+  background: linear-gradient(135deg, #fffbeb 0%, #fcd34d 45%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glowing vault button pulse */
+@keyframes vaultGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 24px rgba(168, 85, 247, 0.55),
+      0 0 56px rgba(245, 158, 11, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 38px rgba(192, 132, 252, 0.78),
+      0 0 85px rgba(251, 191, 36, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+}
+
+.btn-vault-glow {
+  animation: vaultGlow 2.8s ease-in-out infinite;
+}
+
+/* Warm ruled stationery paper inside the envelope */
+.letter-paper {
+  background-color: #fbf4e4;
+  background-image:
+    linear-gradient(180deg, rgba(245, 158, 11, 0.06) 0%, rgba(251, 244, 228, 0) 14%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 35px,
+      rgba(124, 58, 237, 0.1) 36px
+    );
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.48),
+    0 2px 6px rgba(0, 0, 0, 0.18),
+    inset 0 0 40px rgba(217, 119, 6, 0.09);
+}
+
+/* 3D utilities for envelope flap and quiz card flips */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Envelope flap clip paths */
+.clip-flap-top {
+  clip-path: polygon(0 0, 100% 0, 50% 58%);
+}
+
+.clip-pocket-left {
+  clip-path: polygon(0 0, 52% 52%, 0 100%);
+}
+
+.clip-pocket-right {
+  clip-path: polygon(100% 0, 100% 100%, 48% 52%);
+}
+
+.clip-pocket-bottom {
+  clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+}
+
+/* Floating ambient drift */
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(1.5deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+/* Subtle shimmer sweep for badges and buttons */
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.shimmer-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  animation: shimmerSweep 3.4s ease-in-out infinite;
+}
+
+/* Infinite scrolling love-word ribbon */
+@keyframes marqueeLeft {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee-left {
+  animation: marqueeLeft 34s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marqueeRight 38s linear infinite;
+}
+
+/* Reduced motion safety */
+@media (prefers-reduced-motion: reduce) {
+  .btn-vault-glow,
+  .animate-float-slow,
+  .shimmer-sweep::after,
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none !important;
+  }
+}
