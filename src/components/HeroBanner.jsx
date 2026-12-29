@@ -18,10 +18,12 @@ export default function HeroBanner({ onRelock }) {
         transition={{ duration: 0.6 }}
         className="glass-pill flex w-full max-w-3xl items-center justify-between rounded-full px-4 py-2"
       >
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-amber-400 text-xs font-bold text-slate-950">
-            P
-          </span>
+        <div className="flex items-center gap-2.5">
+          <img
+            src="/bday-logo.jpeg"
+            alt={`${PROFILE.nickname} logo`}
+            className="h-8 w-8 rounded-full object-cover ring-1 ring-amber-300/50 shadow-sm"
+          />
           <span className="text-sm font-semibold tracking-wide text-violet-100">
             {PROFILE.nickname}
             <span className="hidden text-violet-300/70 sm:inline">
