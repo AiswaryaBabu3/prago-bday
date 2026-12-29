@@ -9,6 +9,8 @@ import BirthdayLetter from './components/BirthdayLetter';
 import GiftVault from './components/GiftVault';
 import Footer from './components/Footer';
 import LoveRibbon from './components/LoveRibbon';
+import MusicPlayer from './components/MusicPlayer';
+import { musicPlayer } from './utils/musicPlayer';
 
 export default function App() {
   const [isUnlocked, setIsUnlocked] = useState(false);
@@ -19,6 +21,7 @@ export default function App() {
   };
 
   const handleRelock = () => {
+    musicPlayer.pause();
     setIsUnlocked(false);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -53,6 +56,8 @@ export default function App() {
             </motion.main>
           )}
         </AnimatePresence>
+
+        <MusicPlayer visible={isUnlocked} />
       </div>
     </MotionConfig>
   );

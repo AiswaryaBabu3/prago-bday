@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { LOCK_SCREEN, PROFILE } from '../data/birthdayData';
 import { fireUnlockConfetti } from '../utils/confetti';
+import { musicPlayer } from '../utils/musicPlayer';
 
 const OTP_LENGTH = LOCK_SCREEN.secretOtp.length;
 
@@ -25,6 +26,7 @@ export default function LockScreen({ onUnlock }) {
 
   useEffect(() => {
     inputRefs.current[0]?.focus();
+    musicPlayer.checkSource();
     return () => {
       if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
     };
@@ -37,6 +39,7 @@ export default function LockScreen({ onUnlock }) {
     if (entered === LOCK_SCREEN.secretOtp) {
       setStatus('correct');
       fireUnlockConfetti();
+      musicPlayer.play();
       setTimeout(() => {
         onUnlock();
       }, 950);

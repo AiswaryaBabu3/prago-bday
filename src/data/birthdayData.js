@@ -19,6 +19,20 @@ export const PROFILE = {
   heroPhotoUrl: '',
 };
 
+export const MUSIC = {
+  trackTitle: 'Mental Manadhil',
+  artist: 'A.R. Rahman, Jonita Gandhi',
+  /**
+   * Drop your MP3/audio file into `public/music/` (e.g. `public/music/mental-manadhil.mp3`)
+   * and set `src: '/music/mental-manadhil.mp3'`.
+   * If no file is found at `src` (or `src` is empty), the player automatically
+   * plays a built-in romantic music-box melody!
+   */
+  src: '/music/mental-manadhil.mp3',
+  volume: 0.65,
+  loop: true,
+};
+
 export const LOCK_SCREEN = {
   badge: 'Only Prago Can Enter',
   title: 'Security Clearance Required',
