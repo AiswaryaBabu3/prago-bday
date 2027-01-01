@@ -77,7 +77,7 @@ export default function AmbientBackground() {
           }}
           animate={{
             y: [0, -12, 0],
-            opacity: [0.04, 0.085, 0.04],
+            opacity: [0.12, 0.22, 0.12],
           }}
           transition={{
             duration: 9,
@@ -85,7 +85,7 @@ export default function AmbientBackground() {
             repeat: Infinity,
             ease: 'easeInOut',
           }}
-          className={`absolute font-signature whitespace-nowrap text-violet-200 select-none ${whisper.size}`}
+          className={`absolute font-signature whitespace-nowrap text-violet-200 drop-shadow-[0_0_12px_rgba(192,132,252,0.25)] select-none ${whisper.size}`}
         >
           {whisper.text}
         </motion.span>
