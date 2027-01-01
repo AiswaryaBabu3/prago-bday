@@ -88,7 +88,7 @@ export const WRAPPED_CARDS = [
     tag: 'Chapter 02 • Core Memory',
     dateBadge: 'MAR 2026',
     title: 'March 2026 — First Meet',
-    caption: 'Finally met in person and survived the vibe check.',
+    caption: 'Finally met my cute sweet darkchocolate in person and survived the vibe check.',
     highlightLabel: 'Vibe Check',
     highlightValue: 'PASSED ✓',
     accentFrom: '#9333ea',

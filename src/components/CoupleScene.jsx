@@ -1,0 +1,305 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Heart, Sparkles } from 'lucide-react';
+
+const SPEECH_LINES = [
+  'Happy Birthday Prago! 💜',
+  'My shutumani forever ✨',
+  'Dec 2025 → Always 🌙',
+  '999 reels/day & counting 😂',
+  'You are my favorite human 💖',
+];
+
+const BURST_PARTICLES = [
+  { id: 1, x: -34, y: -52, scale: 0.9, color: '#f472b6' },
+  { id: 2, x: 0, y: -68, scale: 1.15, color: '#fbbf24' },
+  { id: 3, x: 36, y: -50, scale: 0.85, color: '#c084fc' },
+  { id: 4, x: -18, y: -78, scale: 0.75, color: '#f472b6' },
+  { id: 5, x: 20, y: -74, scale: 0.8, color: '#fde68a' },
+];
+
+export default function CoupleScene() {
+  const [lineIndex, setLineIndex] = useState(0);
+  const [hugCount, setHugCount] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handleTap = () => {
+    setLineIndex((prev) => (prev + 1) % SPEECH_LINES.length);
+    setHugCount((c) => c + 1);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ delay: 0.35, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+      className="relative mx-auto mt-6 flex w-full max-w-[300px] flex-col items-center sm:max-w-[340px]"
+    >
+      {/* Interactive speech bubble */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={lineIndex}
+          initial={{ opacity: 0, y: 8, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.92 }}
+          transition={{ duration: 0.25 }}
+          className="glass-pill mb-2 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-amber-100 shadow-[0_8px_24px_rgba(168,85,247,0.28)]"
+        >
+          <Sparkles className="h-3 w-3 text-amber-300" />
+          <span>{SPEECH_LINES[lineIndex]}</span>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Interactive couple stage */}
+      <motion.button
+        type="button"
+        onClick={handleTap}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        whileTap={{ scale: 0.97 }}
+        aria-label="Interactive boy and girl illustration, tap for a cute message"
+        className="group relative flex w-full cursor-pointer flex-col items-center rounded-3xl border border-violet-300/20 bg-gradient-to-b from-violet-950/40 via-purple-950/25 to-amber-500/10 px-4 pt-4 pb-3 backdrop-blur-md transition hover:border-amber-300/45 focus:outline-none"
+      >
+        {/* Ambient aura behind couple */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-4 bottom-4 rounded-full bg-gradient-to-r from-violet-600/25 via-pink-500/20 to-amber-400/25 blur-2xl transition duration-500 group-hover:opacity-100"
+        />
+
+        {/* Burst hearts on every tap */}
+        <div className="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2">
+          <AnimatePresence>
+            {hugCount > 0 &&
+              BURST_PARTICLES.map((p) => (
+                <motion.div
+                  key={`${hugCount}-${p.id}`}
+                  initial={{ opacity: 0.95, x: 0, y: 0, scale: 0.4 }}
+                  animate={{ opacity: 0, x: p.x, y: p.y, scale: p.scale }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.85, ease: 'easeOut' }}
+                  className="absolute"
+                  style={{ color: p.color }}
+                >
+                  <Heart className="h-4 w-4 fill-current drop-shadow-[0_0_6px_currentColor]" />
+                </motion.div>
+              ))}
+          </AnimatePresence>
+        </div>
+
+        {/* Stylized Boy & Girl standing together SVG */}
+        <svg
+          viewBox="0 0 260 175"
+          className="relative z-10 h-36 w-full max-w-[260px] overflow-visible sm:h-40"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="moonGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fef3c7" />
+              <stop offset="100%" stopColor="#f59e0b" />
+            </linearGradient>
+            <linearGradient id="boyShirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#8b5cf6" />
+              <stop offset="100%" stopColor="#5b21b6" />
+            </linearGradient>
+            <linearGradient id="girlDress" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#f472b6" />
+              <stop offset="100%" stopColor="#a855f7" />
+            </linearGradient>
+            <linearGradient id="groundGlow" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="rgba(168,85,247,0)" />
+              <stop offset="50%" stopColor="rgba(251,191,36,0.45)" />
+              <stop offset="100%" stopColor="rgba(168,85,247,0)" />
+            </linearGradient>
+          </defs>
+
+          {/* Crescent Moon */}
+          <motion.g
+            animate={{ y: [0, -3, 0] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <circle cx="205" cy="34" r="18" fill="url(#moonGrad)" opacity="0.92" />
+            <circle cx="212" cy="29" r="15" fill="#140c29" />
+          </motion.g>
+
+          {/* Twinkling Stars */}
+          <motion.circle
+            cx="42"
+            cy="32"
+            r="2"
+            fill="#fde68a"
+            animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1.3, 0.8] }}
+            transition={{ duration: 2.6, repeat: Infinity }}
+          />
+          <motion.circle
+            cx="75"
+            cy="20"
+            r="1.6"
+            fill="#e9d5ff"
+            animate={{ opacity: [0.4, 1, 0.4] }}
+            transition={{ duration: 3.1, delay: 0.6, repeat: Infinity }}
+          />
+          <motion.circle
+            cx="155"
+            cy="24"
+            r="2"
+            fill="#fbcfe8"
+            animate={{ opacity: [0.25, 0.95, 0.25], scale: [0.8, 1.25, 0.8] }}
+            transition={{ duration: 2.8, delay: 1.1, repeat: Infinity }}
+          />
+
+          {/* Ground reflection line */}
+          <ellipse cx="130" cy="158" rx="88" ry="6" fill="url(#groundGlow)" />
+
+          {/* Floating heart between them */}
+          <motion.g
+            animate={{
+              y: isHovered ? [-4, -10, -4] : [0, -5, 0],
+              scale: isHovered ? [1.1, 1.28, 1.1] : [0.95, 1.08, 0.95],
+            }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '130px 76px' }}
+          >
+            <path
+              d="M130 82.5l-1.2-1.1C124.4 77.4 121.5 74.8 121.5 71.6c0-2.6 2-4.6 4.6-4.6 1.5 0 2.9.7 3.9 1.8 1-1.1 2.4-1.8 3.9-1.8 2.6 0 4.6 2 4.6 4.6 0 3.2-2.9 5.8-7.3 9.8l-1.2 1.1z"
+              fill="#f472b6"
+            />
+          </motion.g>
+
+          {/* BOY (Left) */}
+          <motion.g
+            animate={{
+              x: isHovered ? 3 : 0,
+              rotate: isHovered ? 1.5 : [0, -0.8, 0],
+            }}
+            transition={{ duration: isHovered ? 0.35 : 4, repeat: isHovered ? 0 : Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '104px 156px' }}
+          >
+            {/* Legs */}
+            <rect x="93" y="122" width="8" height="32" rx="4" fill="#1e1b4b" />
+            <rect x="105" y="122" width="8" height="32" rx="4" fill="#1e1b4b" />
+            {/* Shoes */}
+            <ellipse cx="96" cy="155" rx="6" ry="3.2" fill="#f8fafc" />
+            <ellipse cx="110" cy="155" rx="6" ry="3.2" fill="#f8fafc" />
+
+            {/* Left arm */}
+            <path
+              d="M90 88 C82 98, 82 112, 87 120"
+              stroke="#8b5cf6"
+              strokeWidth="7"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <circle cx="87" cy="121" r="3.6" fill="#f6c7a6" />
+
+            {/* Right arm reaching to hold hand */}
+            <path
+              d="M114 90 C121 98, 124 106, 128 111"
+              stroke="#7c3aed"
+              strokeWidth="6.5"
+              strokeLinecap="round"
+              fill="none"
+            />
+
+            {/* Torso / Hoodie */}
+            <rect x="89" y="83" width="28" height="42" rx="10" fill="url(#boyShirt)" />
+            {/* Cute heart pocket detail */}
+            <circle cx="109" cy="96" r="2.2" fill="#fcd34d" opacity="0.85" />
+
+            {/* Neck & Head */}
+            <rect x="99" y="76" width="8" height="9" rx="3" fill="#f6c7a6" />
+            <circle cx="103" cy="64" r="15" fill="#f6c7a6" />
+            {/* Hair */}
+            <path
+              d="M88 61 C88 47, 118 46, 118 61 C114 55, 108 54, 102 55 C96 55, 91 57, 88 61 Z"
+              fill="#1f1638"
+            />
+            {/* Happy eyes & smile */}
+            <circle cx="98" cy="64" r="1.6" fill="#1f1638" />
+            <circle cx="108" cy="64" r="1.6" fill="#1f1638" />
+            <path d="M99 70 Q103 73.5 107 70" stroke="#9a4e3a" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+            {/* Blush */}
+            <ellipse cx="94" cy="67.5" rx="2.5" ry="1.3" fill="#fb7185" opacity="0.45" />
+            <ellipse cx="111" cy="67.5" rx="2.5" ry="1.3" fill="#fb7185" opacity="0.45" />
+          </motion.g>
+
+          {/* GIRL (Right) */}
+          <motion.g
+            animate={{
+              x: isHovered ? -3 : 0,
+              rotate: isHovered ? -1.5 : [0, 0.8, 0],
+            }}
+            transition={{ duration: isHovered ? 0.35 : 4, repeat: isHovered ? 0 : Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '154px 156px' }}
+          >
+            {/* Long back hair */}
+            <path
+              d="M139 60 C135 76, 136 92, 141 100 L169 100 C174 92, 175 76, 170 60 Z"
+              fill="#1a1230"
+            />
+
+            {/* Legs */}
+            <rect x="145" y="128" width="6.5" height="26" rx="3.2" fill="#f6c7a6" />
+            <rect x="156" y="128" width="6.5" height="26" rx="3.2" fill="#f6c7a6" />
+            {/* Shoes */}
+            <ellipse cx="148" cy="155" rx="5.5" ry="3" fill="#fbcfe8" />
+            <ellipse cx="160" cy="155" rx="5.5" ry="3" fill="#fbcfe8" />
+
+            {/* Right arm */}
+            <path
+              d="M167 90 C173 99, 173 111, 169 119"
+              stroke="#f6c7a6"
+              strokeWidth="5.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+
+            {/* Left arm reaching to hold hand */}
+            <path
+              d="M142 91 C136 99, 133 106, 130 111"
+              stroke="#f6c7a6"
+              strokeWidth="5.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+
+            {/* Dress */}
+            <path
+              d="M142 86 L166 86 L174 130 C162 134, 146 134, 135 130 Z"
+              fill="url(#girlDress)"
+            />
+            {/* Dress waist ribbon */}
+            <rect x="141" y="99" width="26" height="3.5" rx="1.5" fill="#fde68a" opacity="0.85" />
+
+            {/* Neck & Head */}
+            <rect x="151" y="77" width="7" height="10" rx="3" fill="#f6c7a6" />
+            <circle cx="154.5" cy="66" r="14" fill="#f6c7a6" />
+            {/* Front hair & cute hairclip */}
+            <path
+              d="M140 63 C141 49, 169 49, 169 63 C164 56, 158 55, 153 57 C148 56, 144 58, 140 63 Z"
+              fill="#1a1230"
+            />
+            <circle cx="164" cy="57" r="2.2" fill="#fbbf24" />
+            {/* Happy eyes & smile */}
+            <circle cx="149.5" cy="66" r="1.5" fill="#1a1230" />
+            <circle cx="159.5" cy="66" r="1.5" fill="#1a1230" />
+            <path d="M151 71.5 Q154.5 74.8 158 71.5" stroke="#9a4e3a" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+            {/* Blush */}
+            <ellipse cx="145.5" cy="69" rx="2.4" ry="1.3" fill="#fb7185" opacity="0.5" />
+            <ellipse cx="163" cy="69" rx="2.4" ry="1.3" fill="#fb7185" opacity="0.5" />
+          </motion.g>
+
+          {/* Joined Hands */}
+          <circle cx="129.5" cy="112" r="4" fill="#f6c7a6" />
+        </svg>
+
+        {/* Subtle interactive prompt */}
+        <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-violet-200/75 transition group-hover:text-amber-200">
+          <Heart className="h-3 w-3 fill-pink-400 text-pink-400" />
+          <span>
+            {hugCount > 0 ? `Sent ${hugCount} ${hugCount === 1 ? 'hug' : 'hugs'}! Tap again` : 'Tap us for a surprise'}
+          </span>
+        </span>
+      </motion.button>
+    </motion.div>
+  );
+}

@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, ChevronDown, Lock, PartyPopper } from 'lucide-react';
 import { PROFILE } from '../data/birthdayData';
 import { fireUnlockConfetti } from '../utils/confetti';
+import CoupleScene from './CoupleScene';
 
 export default function HeroBanner({ onRelock }) {
   const scrollToWrapped = () => {
@@ -94,6 +95,9 @@ export default function HeroBanner({ onRelock }) {
             {PROFILE.fullName}
           </p>
         </motion.div>
+
+        {/* Interactive Boy & Girl Couple Illustration */}
+        <CoupleScene />
 
         {/* Optional Hero Photo slot */}
         {PROFILE.heroPhotoUrl && (

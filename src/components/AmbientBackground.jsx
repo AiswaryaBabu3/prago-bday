@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 
 const SPARKLES = [
   { id: 1, top: '12%', left: '10%', size: 4, delay: 0, duration: 5.2, color: '#fde68a' },
@@ -36,6 +36,9 @@ const FLYING_HEARTS = [
 ];
 
 export default function AmbientBackground() {
+  const { scrollYProgress } = useScroll();
+  const parallaxY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+
   return (
     <div
       aria-hidden="true"
@@ -65,8 +68,9 @@ export default function AmbientBackground() {
       {/* Subtle dotted grid */}
       <div className="noise-overlay absolute inset-0 opacity-45" />
 
-      {/* Soft drifting romantic word whispers */}
-      {FLOATING_WHISPERS.map((whisper) => (
+      {/* Soft drifting romantic word whispers with scroll parallax */}
+      <motion.div style={{ y: parallaxY }} className="absolute inset-0">
+        {FLOATING_WHISPERS.map((whisper) => (
         <motion.span
           key={whisper.text}
           style={{
@@ -90,6 +94,7 @@ export default function AmbientBackground() {
           {whisper.text}
         </motion.span>
       ))}
+      </motion.div>
 
       {/* Drifting stars/sparkles */}
       {SPARKLES.map((s) => (

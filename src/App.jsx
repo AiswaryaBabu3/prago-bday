@@ -10,6 +10,9 @@ import GiftVault from './components/GiftVault';
 import Footer from './components/Footer';
 import LoveRibbon from './components/LoveRibbon';
 import MusicPlayer from './components/MusicPlayer';
+import HeartTapEffect from './components/HeartTapEffect';
+import ScrollProgress from './components/ScrollProgress';
+import ScrollReveal from './components/ScrollReveal';
 import { musicPlayer } from './utils/musicPlayer';
 
 export default function App() {
@@ -30,6 +33,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-dvh w-full overflow-x-clip bg-[#090612] text-violet-50">
         <AmbientBackground />
+        <HeartTapEffect />
 
         <AnimatePresence mode="wait">
           {!isUnlocked ? (
@@ -44,15 +48,26 @@ export default function App() {
               className="relative z-10"
             >
               <HeroBanner onRelock={handleRelock} />
+              <ScrollProgress />
               <LoveRibbon />
-              <WrappedSection />
+              <ScrollReveal>
+                <WrappedSection />
+              </ScrollReveal>
               <LoveRibbon reverse />
-              <QuizGame />
+              <ScrollReveal>
+                <QuizGame />
+              </ScrollReveal>
               <LoveRibbon />
-              <BirthdayLetter />
+              <ScrollReveal>
+                <BirthdayLetter />
+              </ScrollReveal>
               <LoveRibbon reverse />
-              <GiftVault />
-              <Footer />
+              <ScrollReveal>
+                <GiftVault />
+              </ScrollReveal>
+              <ScrollReveal>
+                <Footer />
+              </ScrollReveal>
             </motion.main>
           )}
         </AnimatePresence>
