@@ -111,3 +111,46 @@ export function fireHugSparkles() {
     disableForReducedMotion: true,
   });
 }
+
+/**
+ * Sky fireworks + confetti celebration when blowing out the birthday candles.
+ */
+export function fireCakeFireworks() {
+  const duration = 2800;
+  const end = Date.now() + duration;
+  const colors = ['#fbbf24', '#f472b6', '#c084fc', '#fde68a', '#38bdf8', '#ffffff'];
+
+  // Initial celebratory confetti burst from the cake
+  confetti({
+    particleCount: 90,
+    spread: 90,
+    startVelocity: 45,
+    colors,
+    origin: { x: 0.5, y: 0.55 },
+    zIndex: 130,
+    disableForReducedMotion: true,
+  });
+
+  // Staggered sky firework bursts
+  const interval = setInterval(() => {
+    if (Date.now() > end) {
+      clearInterval(interval);
+      return;
+    }
+
+    confetti({
+      particleCount: 45,
+      startVelocity: 34,
+      spread: 360,
+      ticks: 65,
+      scalar: 0.95,
+      colors,
+      origin: {
+        x: 0.15 + Math.random() * 0.7,
+        y: 0.15 + Math.random() * 0.35,
+      },
+      zIndex: 130,
+      disableForReducedMotion: true,
+    });
+  }, 380);
+}

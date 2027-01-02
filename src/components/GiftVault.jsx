@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Gift, Sparkles, X, Heart } from 'lucide-react';
+import { Gift, Sparkles, X, Heart, PackageCheck, Lock } from 'lucide-react';
 import { GIFT_VAULT } from '../data/birthdayData';
 import { fireVaultConfetti, fireHugSparkles } from '../utils/confetti';
 
@@ -76,6 +76,40 @@ export default function GiftVault() {
             <Gift className="h-5 w-5 shrink-0" />
             <span>{GIFT_VAULT.buttonLabel}</span>
           </motion.button>
+        </motion.div>
+
+        {/* Mysterious Secret Gift Teaser (no spoilers!) */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.65, delay: 0.12 }}
+          className="glass-card relative mt-6 overflow-hidden rounded-3xl border-violet-300/20 px-6 py-7 text-center sm:px-8"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent"
+          />
+
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-amber-200 uppercase">
+            <Lock className="h-3 w-3 text-amber-300" />
+            <span>{GIFT_VAULT.teaserBadge}</span>
+          </div>
+
+          <div className="mt-4 flex items-center justify-center gap-2">
+            <PackageCheck className="h-5 w-5 text-amber-300" />
+            <h3 className="font-display text-lg font-bold text-white sm:text-xl">
+              {GIFT_VAULT.teaserTitle}
+            </h3>
+            <span aria-hidden="true" className="text-lg">🏎️</span>
+          </div>
+
+          <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed font-medium text-violet-100/90 sm:text-base">
+            {GIFT_VAULT.teaserLine}
+          </p>
+          <p className="mt-2 font-signature text-xl text-amber-200/90 sm:text-2xl">
+            {GIFT_VAULT.teaserSubline}
+          </p>
         </motion.div>
       </div>
 

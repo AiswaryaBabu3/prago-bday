@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Sparkles } from 'lucide-react';
+import { fireMiniPop } from '../utils/confetti';
 
 const SPEECH_LINES = [
   'Happy Birthday Prago! 💜',
@@ -23,9 +24,25 @@ export default function CoupleScene() {
   const [hugCount, setHugCount] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
+  const isForeheadKiss = hugCount >= 5 && hugCount < 10;
+  const isHugging = hugCount >= 10;
+  const isMaxedOut = hugCount >= 15;
+
+  const activeSpeech = isMaxedOut
+    ? "Okay that's enough, I'll give the rest in person! 😂❤️"
+    : hugCount === 10
+      ? 'Warmest hug unlocked! 🫂💖'
+      : hugCount === 5
+        ? 'Mwah! Forehead kiss unlocked 😘💜'
+        : SPEECH_LINES[lineIndex];
+
   const handleTap = () => {
+    const next = hugCount + 1;
+    setHugCount(next);
     setLineIndex((prev) => (prev + 1) % SPEECH_LINES.length);
-    setHugCount((c) => c + 1);
+    if (next === 5 || next === 10 || next === 15) {
+      fireMiniPop();
+    }
   };
 
   return (
@@ -38,15 +55,15 @@ export default function CoupleScene() {
       {/* Interactive speech bubble */}
       <AnimatePresence mode="wait">
         <motion.div
-          key={lineIndex}
+          key={activeSpeech}
           initial={{ opacity: 0, y: 8, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6, scale: 0.92 }}
           transition={{ duration: 0.25 }}
           className="glass-pill mb-2 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-amber-100 shadow-[0_8px_24px_rgba(168,85,247,0.28)]"
         >
-          <Sparkles className="h-3 w-3 text-amber-300" />
-          <span>{SPEECH_LINES[lineIndex]}</span>
+          <Sparkles className="h-3 w-3 shrink-0 text-amber-300" />
+          <span>{activeSpeech}</span>
         </motion.div>
       </AnimatePresence>
 
@@ -150,28 +167,47 @@ export default function CoupleScene() {
           {/* Ground reflection line */}
           <ellipse cx="130" cy="158" rx="88" ry="6" fill="url(#groundGlow)" />
 
-          {/* Floating heart between them */}
+          {/* Floating heart / hug glow between them */}
           <motion.g
             animate={{
-              y: isHovered ? [-4, -10, -4] : [0, -5, 0],
-              scale: isHovered ? [1.1, 1.28, 1.1] : [0.95, 1.08, 0.95],
+              y: isHugging ? [-6, -14, -6] : isHovered || isForeheadKiss ? [-4, -10, -4] : [0, -5, 0],
+              scale: isHugging ? [1.25, 1.45, 1.25] : isHovered || isForeheadKiss ? [1.1, 1.28, 1.1] : [0.95, 1.08, 0.95],
             }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 2.0, repeat: Infinity, ease: 'easeInOut' }}
             style={{ transformOrigin: '130px 76px' }}
           >
             <path
               d="M130 82.5l-1.2-1.1C124.4 77.4 121.5 74.8 121.5 71.6c0-2.6 2-4.6 4.6-4.6 1.5 0 2.9.7 3.9 1.8 1-1.1 2.4-1.8 3.9-1.8 2.6 0 4.6 2 4.6 4.6 0 3.2-2.9 5.8-7.3 9.8l-1.2 1.1z"
-              fill="#f472b6"
+              fill={isHugging ? '#fbbf24' : '#f472b6'}
             />
           </motion.g>
+
+          {/* Warm hug aura when hugging (10+ taps) */}
+          {isHugging && (
+            <motion.ellipse
+              cx="130"
+              cy="108"
+              rx="42"
+              ry="48"
+              fill="rgba(244, 114, 182, 0.16)"
+              animate={{ scale: [0.95, 1.08, 0.95], opacity: [0.5, 0.85, 0.5] }}
+              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: '130px 108px' }}
+            />
+          )}
 
           {/* BOY (Left) */}
           <motion.g
             animate={{
-              x: isHovered ? 3 : 0,
-              rotate: isHovered ? 1.5 : [0, -0.8, 0],
+              x: isHugging ? 17 : isForeheadKiss ? 14 : isHovered ? 3 : 0,
+              y: isForeheadKiss ? -2 : 0,
+              rotate: isHugging ? 4 : isForeheadKiss ? 6 : isHovered ? 1.5 : [0, -0.8, 0],
             }}
-            transition={{ duration: isHovered ? 0.35 : 4, repeat: isHovered ? 0 : Infinity, ease: 'easeInOut' }}
+            transition={{
+              duration: isHugging || isForeheadKiss || isHovered ? 0.45 : 4,
+              repeat: isHugging || isForeheadKiss || isHovered ? 0 : Infinity,
+              ease: 'easeInOut',
+            }}
             style={{ transformOrigin: '104px 156px' }}
           >
             {/* Legs */}
@@ -191,9 +227,13 @@ export default function CoupleScene() {
             />
             <circle cx="87" cy="121" r="3.6" fill="#f6c7a6" />
 
-            {/* Right arm reaching to hold hand */}
+            {/* Right arm: wraps around her when hugging, else holds hand */}
             <path
-              d="M114 90 C121 98, 124 106, 128 111"
+              d={
+                isHugging
+                  ? 'M114 90 C124 92, 134 98, 142 104'
+                  : 'M114 90 C121 98, 124 106, 128 111'
+              }
               stroke="#7c3aed"
               strokeWidth="6.5"
               strokeLinecap="round"
@@ -214,21 +254,34 @@ export default function CoupleScene() {
               fill="#1f1638"
             />
             {/* Happy eyes & smile */}
-            <circle cx="98" cy="64" r="1.6" fill="#1f1638" />
-            <circle cx="108" cy="64" r="1.6" fill="#1f1638" />
+            {isForeheadKiss || isHugging ? (
+              <>
+                <path d="M96 64 Q98 61.5 100 64" stroke="#1f1638" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+                <path d="M106 64 Q108 61.5 110 64" stroke="#1f1638" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+              </>
+            ) : (
+              <>
+                <circle cx="98" cy="64" r="1.6" fill="#1f1638" />
+                <circle cx="108" cy="64" r="1.6" fill="#1f1638" />
+              </>
+            )}
             <path d="M99 70 Q103 73.5 107 70" stroke="#9a4e3a" strokeWidth="1.6" strokeLinecap="round" fill="none" />
             {/* Blush */}
-            <ellipse cx="94" cy="67.5" rx="2.5" ry="1.3" fill="#fb7185" opacity="0.45" />
-            <ellipse cx="111" cy="67.5" rx="2.5" ry="1.3" fill="#fb7185" opacity="0.45" />
+            <ellipse cx="94" cy="67.5" rx="2.5" ry="1.3" fill="#fb7185" opacity={isForeheadKiss || isHugging ? '0.7' : '0.45'} />
+            <ellipse cx="111" cy="67.5" rx="2.5" ry="1.3" fill="#fb7185" opacity={isForeheadKiss || isHugging ? '0.7' : '0.45'} />
           </motion.g>
 
           {/* GIRL (Right) */}
           <motion.g
             animate={{
-              x: isHovered ? -3 : 0,
-              rotate: isHovered ? -1.5 : [0, 0.8, 0],
+              x: isHugging ? -16 : isForeheadKiss ? -8 : isHovered ? -3 : 0,
+              rotate: isHugging ? -4 : isForeheadKiss ? -2 : isHovered ? -1.5 : [0, 0.8, 0],
             }}
-            transition={{ duration: isHovered ? 0.35 : 4, repeat: isHovered ? 0 : Infinity, ease: 'easeInOut' }}
+            transition={{
+              duration: isHugging || isForeheadKiss || isHovered ? 0.45 : 4,
+              repeat: isHugging || isForeheadKiss || isHovered ? 0 : Infinity,
+              ease: 'easeInOut',
+            }}
             style={{ transformOrigin: '154px 156px' }}
           >
             {/* Long back hair */}
@@ -253,9 +306,13 @@ export default function CoupleScene() {
               fill="none"
             />
 
-            {/* Left arm reaching to hold hand */}
+            {/* Left arm: wraps around him when hugging, else holds hand */}
             <path
-              d="M142 91 C136 99, 133 106, 130 111"
+              d={
+                isHugging
+                  ? 'M142 91 C132 94, 124 100, 118 106'
+                  : 'M142 91 C136 99, 133 106, 130 111'
+              }
               stroke="#f6c7a6"
               strokeWidth="5.8"
               strokeLinecap="round"
@@ -280,16 +337,40 @@ export default function CoupleScene() {
             />
             <circle cx="164" cy="57" r="2.2" fill="#fbbf24" />
             {/* Happy eyes & smile */}
-            <circle cx="149.5" cy="66" r="1.5" fill="#1a1230" />
-            <circle cx="159.5" cy="66" r="1.5" fill="#1a1230" />
+            {isForeheadKiss || isHugging ? (
+              <>
+                <path d="M147.5 66 Q149.5 63.5 151.5 66" stroke="#1a1230" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+                <path d="M157.5 66 Q159.5 63.5 161.5 66" stroke="#1a1230" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+              </>
+            ) : (
+              <>
+                <circle cx="149.5" cy="66" r="1.5" fill="#1a1230" />
+                <circle cx="159.5" cy="66" r="1.5" fill="#1a1230" />
+              </>
+            )}
             <path d="M151 71.5 Q154.5 74.8 158 71.5" stroke="#9a4e3a" strokeWidth="1.5" strokeLinecap="round" fill="none" />
             {/* Blush */}
-            <ellipse cx="145.5" cy="69" rx="2.4" ry="1.3" fill="#fb7185" opacity="0.5" />
-            <ellipse cx="163" cy="69" rx="2.4" ry="1.3" fill="#fb7185" opacity="0.5" />
+            <ellipse cx="145.5" cy="69" rx="2.4" ry="1.3" fill="#fb7185" opacity={isForeheadKiss || isHugging ? '0.78' : '0.5'} />
+            <ellipse cx="163" cy="69" rx="2.4" ry="1.3" fill="#fb7185" opacity={isForeheadKiss || isHugging ? '0.78' : '0.5'} />
           </motion.g>
 
-          {/* Joined Hands */}
-          <circle cx="129.5" cy="112" r="4" fill="#f6c7a6" />
+          {/* Forehead kiss sparkle heart (5-9 taps) */}
+          {isForeheadKiss && (
+            <motion.g
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: [0.8, 1.2, 0.9], opacity: [0.8, 1, 0.7], y: [0, -6, 0] }}
+              transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: '132px 54px' }}
+            >
+              <path
+                d="M132 58l-0.9-0.8c-3.2-2.9-5.3-4.8-5.3-7.1 0-1.9 1.5-3.4 3.4-3.4 1.1 0 2.1.5 2.8 1.3.7-.8 1.7-1.3 2.8-1.3 1.9 0 3.4 1.5 3.4 3.4 0 2.3-2.1 4.2-5.3 7.1l-.9.8z"
+                fill="#fb7185"
+              />
+            </motion.g>
+          )}
+
+          {/* Joined Hands (when standing side-by-side) */}
+          {!isHugging && <circle cx="129.5" cy="112" r="4" fill="#f6c7a6" />}
         </svg>
 
         {/* Subtle interactive prompt */}

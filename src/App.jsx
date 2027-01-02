@@ -4,6 +4,7 @@ import AmbientBackground from './components/AmbientBackground';
 import LockScreen from './components/LockScreen';
 import HeroBanner from './components/HeroBanner';
 import WrappedSection from './components/WrappedSection';
+import JourneyCounter from './components/JourneyCounter';
 import QuizGame from './components/QuizGame';
 import BirthdayLetter from './components/BirthdayLetter';
 import GiftVault from './components/GiftVault';
@@ -50,6 +51,10 @@ export default function App() {
               <HeroBanner onRelock={handleRelock} />
               <ScrollProgress />
               <LoveRibbon />
+              <ScrollReveal>
+                <JourneyCounter />
+              </ScrollReveal>
+              <LoveRibbon reverse />
               <ScrollReveal>
                 <WrappedSection />
               </ScrollReveal>

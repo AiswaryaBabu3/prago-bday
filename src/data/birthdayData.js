@@ -35,12 +35,18 @@ export const MUSIC = {
 
 export const LOCK_SCREEN = {
   badge: 'Only Prago Can Enter',
-  title: 'Security Clearance Required',
+  title: 'ACCESS RESTRICTED TO MY FAVOURITE HUMAN ♡',
   subtitle: 'Enter the secret 3-digit OTP to unlock your birthday surprise.',
   otpLabel: 'Enter Secret OTP',
   secretOtp: '143',
-  wrongMessage: 'Wrong OTP bro! Hints nokkittu try cheyyu',
-  successMessage: 'Unlocked! Happy Birthday my love...',
+  wrongMessages: [
+    'Oops! Are you really my Prago? 👀',
+    'Hare mental, think again! 😂',
+    'Should I give you a kiss or a hint? 😚',
+  ],
+  successTitle: 'Identity verified! ❤️',
+  successSubtitle: "Yes, that's my boy.",
+  successWelcome: 'Welcome to a little world I made for you.',
   hintToggleLabel: 'Need a hint?',
   hints: [
     'It’s 3 magic words turned into 3 digits.',
@@ -277,6 +283,10 @@ export const GIFT_VAULT = {
     'Bonus hug unlocked! (Still no spoilers.)',
     'Okay fine, unlimited hugs for the birthday boy.',
   ],
+  teaserBadge: 'Classified Parcel • No Spoilers',
+  teaserTitle: 'Secret Gift Teaser',
+  teaserLine: 'Something is on its way to make the little boy in you smile.',
+  teaserSubline: 'Good things come to those who wait. ♡',
 };
 
 export const FOOTER = {

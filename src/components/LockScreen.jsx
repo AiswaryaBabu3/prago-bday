@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import {
   Lock,
-  Sparkles,
+  LockOpen,
+  Heart,
   CheckCircle2,
   AlertCircle,
   KeyRound,
@@ -13,6 +14,16 @@ import { fireUnlockConfetti } from '../utils/confetti';
 import { musicPlayer } from '../utils/musicPlayer';
 
 const OTP_LENGTH = LOCK_SCREEN.secretOtp.length;
+
+const UNLOCK_HEARTS = [
+  { id: 1, x: -42, y: -36, scale: 0.9, rotate: -18, color: '#f472b6', delay: 0.05 },
+  { id: 2, x: 42, y: -34, scale: 1.05, rotate: 16, color: '#fbbf24', delay: 0.1 },
+  { id: 3, x: -24, y: -56, scale: 0.85, rotate: -10, color: '#c084fc', delay: 0.14 },
+  { id: 4, x: 24, y: -58, scale: 0.95, rotate: 12, color: '#f472b6', delay: 0.08 },
+  { id: 5, x: 0, y: -64, scale: 1.15, rotate: 0, color: '#fde68a', delay: 0.02 },
+  { id: 6, x: -54, y: -12, scale: 0.75, rotate: -24, color: '#fb7185', delay: 0.16 },
+  { id: 7, x: 54, y: -10, scale: 0.8, rotate: 22, color: '#e9d5ff', delay: 0.12 },
+];
 
 export default function LockScreen({ onUnlock }) {
   const [digits, setDigits] = useState(Array(OTP_LENGTH).fill(''));
@@ -42,7 +53,7 @@ export default function LockScreen({ onUnlock }) {
       musicPlayer.play();
       setTimeout(() => {
         onUnlock();
-      }, 950);
+      }, 1850);
     } else {
       setStatus('wrong');
       setWrongCount((c) => c + 1);
@@ -176,36 +187,61 @@ export default function LockScreen({ onUnlock }) {
         {/* Subtle top accent glow bar */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
 
-        {/* Animated lock emblem */}
-        <motion.div
-          animate={
-            status === 'correct'
-              ? { scale: [1, 1.18, 1], rotate: [0, -8, 8, 0] }
-              : { y: [0, -4, 0] }
-          }
-          transition={
-            status === 'correct'
-              ? { duration: 0.55 }
-              : { duration: 3.6, repeat: Infinity, ease: 'easeInOut' }
-          }
-          className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border transition-colors duration-300 ${
-            status === 'correct'
-              ? 'border-amber-300/70 bg-gradient-to-br from-amber-400/25 to-violet-500/30 shadow-[0_0_32px_rgba(251,191,36,0.45)]'
-              : status === 'wrong'
-                ? 'border-rose-400/60 bg-rose-500/15 shadow-[0_0_24px_rgba(244,63,94,0.35)]'
-                : 'border-violet-400/40 bg-violet-500/15 shadow-[0_0_28px_rgba(168,85,247,0.35)]'
-          }`}
-        >
-          {status === 'correct' ? (
-            <Sparkles className="h-7 w-7 text-amber-300" />
-          ) : (
-            <KeyRound
-              className={`h-7 w-7 ${
-                status === 'wrong' ? 'text-rose-300' : 'text-violet-200'
-              }`}
-            />
-          )}
-        </motion.div>
+        {/* Animated lock emblem + unlock heart burst */}
+        <div className="relative mx-auto mb-4 flex h-16 w-16 items-center justify-center">
+          <AnimatePresence>
+            {status === 'correct' &&
+              UNLOCK_HEARTS.map((h) => (
+                <motion.div
+                  key={h.id}
+                  initial={{ opacity: 0.95, x: 0, y: 0, scale: 0.3, rotate: 0 }}
+                  animate={{
+                    opacity: 0,
+                    x: h.x,
+                    y: h.y,
+                    scale: h.scale,
+                    rotate: h.rotate,
+                  }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 1.1, delay: h.delay, ease: 'easeOut' }}
+                  className="pointer-events-none absolute z-20"
+                  style={{ color: h.color, filter: `drop-shadow(0 0 8px ${h.color})` }}
+                >
+                  <Heart className="h-4 w-4 fill-current" />
+                </motion.div>
+              ))}
+          </AnimatePresence>
+
+          <motion.div
+            animate={
+              status === 'correct'
+                ? { scale: [1, 1.24, 1.08], rotate: [0, -10, 8, 0] }
+                : { y: [0, -4, 0] }
+            }
+            transition={
+              status === 'correct'
+                ? { duration: 0.65, ease: 'easeOut' }
+                : { duration: 3.6, repeat: Infinity, ease: 'easeInOut' }
+            }
+            className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border transition-colors duration-300 ${
+              status === 'correct'
+                ? 'border-amber-300/85 bg-gradient-to-br from-amber-400/35 via-yellow-400/20 to-violet-500/30 shadow-[0_0_38px_rgba(251,191,36,0.65)]'
+                : status === 'wrong'
+                  ? 'border-rose-400/60 bg-rose-500/15 shadow-[0_0_24px_rgba(244,63,94,0.35)]'
+                  : 'border-violet-400/40 bg-violet-500/15 shadow-[0_0_28px_rgba(168,85,247,0.35)]'
+            }`}
+          >
+            {status === 'correct' ? (
+              <LockOpen className="h-7 w-7 text-amber-300 drop-shadow-[0_0_10px_rgba(251,191,36,0.85)]" />
+            ) : (
+              <KeyRound
+                className={`h-7 w-7 ${
+                  status === 'wrong' ? 'text-rose-300' : 'text-violet-200'
+                }`}
+              />
+            )}
+          </motion.div>
+        </div>
 
         <p className="mb-1 text-xs font-medium tracking-[0.22em] text-violet-300/80 uppercase">
           {LOCK_SCREEN.title}
@@ -272,38 +308,46 @@ export default function LockScreen({ onUnlock }) {
           </p>
         </div>
 
-        {/* Dynamic feedback area */}
-        <div className="mt-5 min-h-[3.25rem]">
-          <AnimatePresence mode="wait">
-            {status === 'wrong' && (
-              <motion.div
-                key={`wrong-${wrongCount}`}
-                initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6 }}
-                className="inline-flex items-center gap-2 rounded-xl border border-rose-400/35 bg-rose-500/15 px-4 py-2.5 text-sm font-medium text-rose-200"
-              >
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" />
-                <span>{LOCK_SCREEN.wrongMessage}</span>
-              </motion.div>
-            )}
+        {/* Dynamic feedback area (collapses cleanly when idle) */}
+        <AnimatePresence mode="wait">
+          {status === 'wrong' && (
+            <motion.div
+              key={`wrong-${wrongCount}`}
+              initial={{ opacity: 0, y: 8, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="mt-3.5 inline-flex items-center gap-2 rounded-xl border border-rose-400/35 bg-rose-500/15 px-4 py-2 text-sm font-medium text-rose-200"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" />
+              <span>
+                {LOCK_SCREEN.wrongMessages[(wrongCount - 1) % LOCK_SCREEN.wrongMessages.length]}
+              </span>
+            </motion.div>
+          )}
 
-            {status === 'correct' && (
-              <motion.div
-                key="correct"
-                initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                className="inline-flex items-center gap-2 rounded-xl border border-amber-300/45 bg-amber-400/15 px-4 py-2.5 text-sm font-medium text-amber-100"
-              >
+          {status === 'correct' && (
+            <motion.div
+              key="correct"
+              initial={{ opacity: 0, y: 10, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              className="mt-3.5 flex flex-col items-center gap-1 rounded-2xl border border-amber-300/45 bg-gradient-to-br from-amber-400/15 to-violet-500/15 px-4 py-3 text-center shadow-[0_0_24px_rgba(251,191,36,0.2)]"
+            >
+              <div className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-200">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-300" />
-                <span>{LOCK_SCREEN.successMessage}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+                <span>{LOCK_SCREEN.successTitle}</span>
+              </div>
+              <p className="text-xs font-semibold text-violet-100">
+                {LOCK_SCREEN.successSubtitle}
+              </p>
+              <p className="text-xs text-amber-100/85">
+                {LOCK_SCREEN.successWelcome}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Subtle collapsible hint section */}
-        <div className="mt-2">
+        <div className="mt-3.5">
           <button
             type="button"
             onClick={() => setShowHint((h) => !h)}

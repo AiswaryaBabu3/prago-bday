@@ -3,6 +3,7 @@ import { Sparkles, ChevronDown, Lock, PartyPopper } from 'lucide-react';
 import { PROFILE } from '../data/birthdayData';
 import { fireUnlockConfetti } from '../utils/confetti';
 import CoupleScene from './CoupleScene';
+import BirthdayCake from './BirthdayCake';
 
 export default function HeroBanner({ onRelock }) {
   const scrollToWrapped = () => {
@@ -96,8 +97,11 @@ export default function HeroBanner({ onRelock }) {
           </p>
         </motion.div>
 
-        {/* Interactive Boy & Girl Couple Illustration */}
-        <CoupleScene />
+        {/* Interactive Birthday Cake + Couple Scene */}
+        <div className="mt-2 grid w-full max-w-2xl grid-cols-1 items-center gap-5 md:grid-cols-2">
+          <BirthdayCake />
+          <CoupleScene />
+        </div>
 
         {/* Optional Hero Photo slot */}
         {PROFILE.heroPhotoUrl && (

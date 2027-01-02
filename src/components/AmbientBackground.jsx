@@ -35,6 +35,12 @@ const FLYING_HEARTS = [
   { id: 12, left: '88%', size: 19, duration: 16.5, delay: 9.6, drift: 18, rotate: 10, color: '#f472b6', opacity: 0.24 },
 ];
 
+const SHOOTING_STARS = [
+  { id: 1, top: '12%', left: '15%', delay: 1.5, duration: 1.1, repeatDelay: 7.5 },
+  { id: 2, top: '26%', left: '58%', delay: 4.8, duration: 0.95, repeatDelay: 9.0 },
+  { id: 3, top: '8%', left: '42%', delay: 8.2, duration: 1.05, repeatDelay: 10.5 },
+];
+
 export default function AmbientBackground() {
   const { scrollYProgress } = useScroll();
   const parallaxY = useTransform(scrollYProgress, [0, 1], [0, -70]);
@@ -81,7 +87,7 @@ export default function AmbientBackground() {
           }}
           animate={{
             y: [0, -12, 0],
-            opacity: [0.12, 0.22, 0.12],
+            opacity: [0.18, 0.32, 0.18],
           }}
           transition={{
             duration: 9,
@@ -89,7 +95,7 @@ export default function AmbientBackground() {
             repeat: Infinity,
             ease: 'easeInOut',
           }}
-          className={`absolute font-signature whitespace-nowrap text-violet-200 drop-shadow-[0_0_12px_rgba(192,132,252,0.25)] select-none ${whisper.size}`}
+          className={`absolute font-signature whitespace-nowrap text-violet-200 drop-shadow-[0_0_16px_rgba(192,132,252,0.38)] select-none ${whisper.size}`}
         >
           {whisper.text}
         </motion.span>
@@ -119,6 +125,29 @@ export default function AmbientBackground() {
             delay: s.delay,
             repeat: Infinity,
             ease: 'easeInOut',
+          }}
+        />
+      ))}
+
+      {/* Subtle shooting stars */}
+      {SHOOTING_STARS.map((star) => (
+        <motion.div
+          key={star.id}
+          className="absolute h-[2px] w-24 rounded-full bg-gradient-to-r from-transparent via-amber-200/80 to-white shadow-[0_0_10px_rgba(253,230,138,0.7)]"
+          style={{ top: star.top, left: star.left, rotate: '25deg' }}
+          initial={{ opacity: 0, x: 0, y: 0, scaleX: 0.3 }}
+          animate={{
+            opacity: [0, 0.9, 0],
+            x: [0, 220],
+            y: [0, 105],
+            scaleX: [0.3, 1, 0.4],
+          }}
+          transition={{
+            duration: star.duration,
+            delay: star.delay,
+            repeat: Infinity,
+            repeatDelay: star.repeatDelay,
+            ease: 'easeOut',
           }}
         />
       ))}
