@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Sparkles } from 'lucide-react';
 import { fireMiniPop } from '../utils/confetti';
+import { useMissions } from '../context/MissionContext';
 
 const SPEECH_LINES = [
   'Happy Birthday Prago! 💜',
@@ -20,6 +21,7 @@ const BURST_PARTICLES = [
 ];
 
 export default function CoupleScene() {
+  const { completeMission } = useMissions();
   const [lineIndex, setLineIndex] = useState(0);
   const [hugCount, setHugCount] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -43,10 +45,14 @@ export default function CoupleScene() {
     if (next === 5 || next === 10 || next === 15) {
       fireMiniPop();
     }
+    if (next >= 15) {
+      completeMission('send_hugs');
+    }
   };
 
   return (
     <motion.div
+      id="couple"
       initial={{ opacity: 0, y: 20, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay: 0.35, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
@@ -373,13 +379,21 @@ export default function CoupleScene() {
           {!isHugging && <circle cx="129.5" cy="112" r="4" fill="#f6c7a6" />}
         </svg>
 
-        {/* Subtle interactive prompt */}
-        <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-violet-200/75 transition group-hover:text-amber-200">
+        {/* Subtle glowing interactive prompt */}
+        <motion.span
+          animate={{ opacity: [0.8, 1, 0.8] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-pink-400/30 bg-pink-500/10 px-3 py-0.5 text-[11px] font-medium tracking-wide text-pink-200 shadow-[0_0_14px_rgba(244,114,182,0.28)] transition group-hover:border-amber-300/50 group-hover:text-amber-200"
+        >
           <Heart className="h-3 w-3 fill-pink-400 text-pink-400" />
           <span>
-            {hugCount > 0 ? `Sent ${hugCount} ${hugCount === 1 ? 'hug' : 'hugs'}! Tap again` : 'Tap us for a surprise'}
+            {hugCount >= 15
+              ? `15/15 hugs sent! 💖`
+              : hugCount > 0
+                ? `Keep tapping us! ❤️ (${hugCount}/15)`
+                : 'Keep tapping us! ❤️'}
           </span>
-        </span>
+        </motion.span>
       </motion.button>
     </motion.div>
   );

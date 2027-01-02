@@ -1,11 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Heart, RotateCcw, Sparkles } from 'lucide-react';
+import { Mail, Heart, RotateCcw, Sparkles, Volume2, Pause } from 'lucide-react';
 import { BIRTHDAY_LETTER } from '../data/birthdayData';
 import { fireMiniPop } from '../utils/confetti';
+import { useMissions } from '../context/MissionContext';
 
 export default function BirthdayLetter() {
+  const { completeMission } = useMissions();
   const [isOpen, setIsOpen] = useState(false);
+  const [voicePlaying, setVoicePlaying] = useState(false);
+  const [voiceNoteStatus, setVoiceNoteStatus] = useState('');
+  const voiceAudioRef = useRef(null);
 
   const paragraphs = BIRTHDAY_LETTER.body
     .split(/\n\s*\n/)
@@ -15,10 +20,42 @@ export default function BirthdayLetter() {
   const handleToggleOpen = () => {
     if (!isOpen) {
       setIsOpen(true);
+      completeMission('open_letter');
       fireMiniPop();
     } else {
       setIsOpen(false);
     }
+  };
+
+  const handlePlayVoice = async () => {
+    completeMission('listen_voice');
+
+    if (voicePlaying && voiceAudioRef.current) {
+      voiceAudioRef.current.pause();
+      setVoicePlaying(false);
+      return;
+    }
+
+    try {
+      const res = await fetch('/music/voice.mp3', { method: 'HEAD' });
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && !contentType.includes('text/html')) {
+        if (!voiceAudioRef.current) {
+          voiceAudioRef.current = new Audio('/music/voice.mp3');
+          voiceAudioRef.current.onended = () => setVoicePlaying(false);
+        }
+        await voiceAudioRef.current.play();
+        setVoicePlaying(true);
+        setVoiceNoteStatus('Playing Aishu’s voice note 💌');
+        return;
+      }
+    } catch {
+      // fallback below
+    }
+
+    setVoiceNoteStatus(
+      'My voice is in every word I wrote for you 💌 (Drop voice.mp3 in public/music/ anytime!)'
+    );
   };
 
   return (
@@ -44,6 +81,17 @@ export default function BirthdayLetter() {
               ? 'Read slowly. Every word is yours.'
               : BIRTHDAY_LETTER.sectionSubtitle}
           </p>
+          {!isOpen && (
+            <motion.div
+              animate={{ opacity: [0.75, 1, 0.75] }}
+              transition={{ duration: 2.3, repeat: Infinity, ease: 'easeInOut' }}
+              className="mt-2.5 flex justify-center"
+            >
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-amber-400/10 px-3.5 py-1 text-[11px] font-medium text-amber-200 shadow-[0_0_16px_rgba(251,191,36,0.28)]">
+                ✉️ Someone wrote something for you.
+              </span>
+            </motion.div>
+          )}
         </motion.div>
 
         {/* Interactive Envelope + Emerging Letter */}
@@ -165,6 +213,29 @@ export default function BirthdayLetter() {
                     <p className="font-signature mt-1.5 text-3xl leading-snug font-bold text-[#6d28d9] sm:text-4xl">
                       {BIRTHDAY_LETTER.signature}
                     </p>
+                  </div>
+
+                  {/* Voice Note Mission Button */}
+                  <div className="mt-6 flex flex-col items-center gap-2 border-t border-dashed border-violet-900/15 pt-5 text-center">
+                    <button
+                      type="button"
+                      onClick={handlePlayVoice}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-5 py-2.5 font-sans text-xs font-bold text-white shadow-md transition hover:scale-105 active:scale-95"
+                    >
+                      {voicePlaying ? (
+                        <Pause className="h-3.5 w-3.5" />
+                      ) : (
+                        <Volume2 className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {voicePlaying ? 'Pause Voice Note' : 'Listen to my voice 💌'}
+                      </span>
+                    </button>
+                    {voiceNoteStatus && (
+                      <p className="font-sans text-[11px] font-medium text-violet-800/85">
+                        {voiceNoteStatus}
+                      </p>
+                    )}
                   </div>
 
                   {/* Postscript */}

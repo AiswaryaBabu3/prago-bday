@@ -14,6 +14,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { WRAPPED_CARDS } from '../data/birthdayData';
+import { useMissions } from '../context/MissionContext';
 
 const ICON_MAP = {
   sparkles: Sparkles,
@@ -213,12 +214,20 @@ function WrappedCardContent({ card, index, total, onSelectImage }) {
 }
 
 export default function WrappedSection() {
+  const { completeMission } = useMissions();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [visitedIndices, setVisitedIndices] = useState(() => new Set([0]));
   const [direction, setDirection] = useState(1);
   const [viewMode, setViewMode] = useState('story'); // 'story' | 'all'
   const [lightboxImage, setLightboxImage] = useState(null);
 
   const total = WRAPPED_CARDS.length;
+
+  useEffect(() => {
+    if (viewMode === 'all' || visitedIndices.size >= total) {
+      completeMission('explore_memories');
+    }
+  }, [viewMode, visitedIndices, total, completeMission]);
 
   useEffect(() => {
     if (!lightboxImage) return;
@@ -233,6 +242,12 @@ export default function WrappedSection() {
     const clamped = (nextIdx + total) % total;
     setDirection(nextIdx > activeIndex ? 1 : -1);
     setActiveIndex(clamped);
+    setVisitedIndices((prev) => {
+      if (prev.has(clamped)) return prev;
+      const next = new Set(prev);
+      next.add(clamped);
+      return next;
+    });
   };
 
   const handleDragEnd = (_, info) => {
@@ -258,6 +273,15 @@ export default function WrappedSection() {
             <Sparkles className="h-3.5 w-3.5 text-amber-300" />
             Our Year In Chaos
           </span>
+          <motion.div
+            animate={{ opacity: [0.75, 1, 0.75] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+            className="mt-2.5 flex justify-center"
+          >
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/35 bg-violet-500/15 px-3 py-0.5 text-[11px] font-medium text-amber-200 shadow-[0_0_16px_rgba(168,85,247,0.3)]">
+              ✨ Tap to see our memories
+            </span>
+          </motion.div>
           <h2 className="font-display mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
             Prago <span className="text-gradient-gold-violet">Wrapped 2026</span>
           </h2>

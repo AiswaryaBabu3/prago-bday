@@ -14,25 +14,32 @@ import MusicPlayer from './components/MusicPlayer';
 import HeartTapEffect from './components/HeartTapEffect';
 import ScrollProgress from './components/ScrollProgress';
 import ScrollReveal from './components/ScrollReveal';
+import WelcomePopup from './components/WelcomePopup';
+import MissionChecklist from './components/MissionChecklist';
+import { MissionProvider } from './context/MissionContext';
 import { musicPlayer } from './utils/musicPlayer';
 
 export default function App() {
   const [isUnlocked, setIsUnlocked] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
 
   const handleUnlock = () => {
     setIsUnlocked(true);
+    setShowWelcome(true);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleRelock = () => {
     musicPlayer.pause();
     setIsUnlocked(false);
+    setShowWelcome(false);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-dvh w-full overflow-x-clip bg-[#090612] text-violet-50">
+      <MissionProvider>
+        <div className="relative min-h-dvh w-full overflow-x-clip bg-[#090612] text-violet-50">
         <AmbientBackground />
         <HeartTapEffect />
 
@@ -77,8 +84,11 @@ export default function App() {
           )}
         </AnimatePresence>
 
+        <WelcomePopup isOpen={showWelcome} onClose={() => setShowWelcome(false)} />
+        <MissionChecklist visible={isUnlocked} />
         <MusicPlayer visible={isUnlocked} />
       </div>
+      </MissionProvider>
     </MotionConfig>
   );
 }

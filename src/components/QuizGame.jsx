@@ -10,8 +10,10 @@ import {
 } from 'lucide-react';
 import { QUIZ_QUESTIONS, QUIZ_RESULT } from '../data/birthdayData';
 import { fireMiniPop, fireUnlockConfetti } from '../utils/confetti';
+import { useMissions } from '../context/MissionContext';
 
 export default function QuizGame() {
+  const { completeMission } = useMissions();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -36,6 +38,7 @@ export default function QuizGame() {
   const handleNext = () => {
     if (currentIdx + 1 >= total) {
       setIsFinished(true);
+      completeMission('complete_quiz');
       fireUnlockConfetti();
       return;
     }

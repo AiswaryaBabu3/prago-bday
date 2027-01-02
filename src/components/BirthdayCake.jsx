@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Flame, Mic, MicOff, Sparkles, Wind, RotateCcw } from 'lucide-react';
 import { fireCakeFireworks } from '../utils/confetti';
+import { useMissions } from '../context/MissionContext';
 
 const CANDLES = [
   { id: 1, x: 84, height: 28, color: '#f472b6' },
@@ -12,6 +13,7 @@ const CANDLES = [
 ];
 
 export default function BirthdayCake() {
+  const { completeMission } = useMissions();
   const [stage, setStage] = useState('unlit'); // 'unlit' | 'lit' | 'blown'
   const [micActive, setMicActive] = useState(false);
   const [micError, setMicError] = useState('');
@@ -47,12 +49,14 @@ export default function BirthdayCake() {
   const handleLightCandles = () => {
     setMicError('');
     setStage('lit');
+    completeMission('light_candles');
   };
 
   const handleBlowOut = () => {
     if (stage !== 'lit') return;
     stopMic();
     setStage('blown');
+    completeMission('make_wish');
     fireCakeFireworks();
   };
 
@@ -120,11 +124,21 @@ export default function BirthdayCake() {
 
   return (
     <motion.div
+      id="cake"
       initial={{ opacity: 0, y: 20, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay: 0.32, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto mt-7 flex w-full max-w-sm flex-col items-center rounded-3xl border border-violet-300/20 bg-gradient-to-b from-violet-950/40 via-purple-950/25 to-amber-500/10 px-5 py-5 backdrop-blur-md shadow-[0_16px_44px_-12px_rgba(168,85,247,0.35)]"
+      className="relative mx-auto mt-7 flex w-full max-w-sm flex-col items-center rounded-3xl border border-violet-300/20 bg-gradient-to-b from-violet-950/40 via-purple-950/25 to-amber-500/10 px-5 py-5 backdrop-blur-md shadow-[0_16px_44px_-12px_rgba(168,85,247,0.35)]"
     >
+      {stage === 'unlit' && (
+        <motion.span
+          animate={{ opacity: [0.75, 1, 0.75], scale: [0.98, 1.04, 0.98] }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          className="mb-1 inline-flex items-center gap-1 rounded-full border border-amber-300/45 bg-amber-400/15 px-3 py-0.5 text-[11px] font-semibold text-amber-200 shadow-[0_0_16px_rgba(251,191,36,0.35)]"
+        >
+          Tap me! 🎂
+        </motion.span>
+      )}
       {/* Interactive SVG Cake */}
       <button
         type="button"

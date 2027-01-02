@@ -1,14 +1,30 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Gift, Sparkles, X, Heart, PackageCheck, Lock } from 'lucide-react';
+import { Gift, Sparkles, X, Heart, PackageCheck, Lock, Trophy } from 'lucide-react';
 import { GIFT_VAULT } from '../data/birthdayData';
 import { fireVaultConfetti, fireHugSparkles } from '../utils/confetti';
+import { useMissions } from '../context/MissionContext';
 
 export default function GiftVault() {
+  const {
+    canUnlockGift,
+    allCompleted,
+    completedCount,
+    totalCount,
+    completeMission,
+    setIsChecklistOpen,
+  } = useMissions();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [hugCount, setHugCount] = useState(0);
+  const [lockedWarning, setLockedWarning] = useState(false);
 
   const openVault = () => {
+    if (!canUnlockGift) {
+      setLockedWarning(true);
+      return;
+    }
+    setLockedWarning(false);
+    completeMission('unlock_gift');
     setIsModalOpen(true);
     fireVaultConfetti();
   };
@@ -65,17 +81,72 @@ export default function GiftVault() {
             {GIFT_VAULT.subtext}
           </p>
 
-          {/* Glowing climax button */}
+          {/* Completion celebration when all prerequisite missions are done */}
+          {canUnlockGift && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="mx-auto mt-6 max-w-sm rounded-2xl border border-amber-300/45 bg-gradient-to-br from-amber-400/20 to-violet-600/20 px-4 py-3 text-center shadow-[0_0_24px_rgba(251,191,36,0.2)]"
+            >
+              <p className="inline-flex items-center gap-1.5 text-sm font-extrabold text-amber-200">
+                <Trophy className="h-4 w-4 text-amber-300" />
+                <span>{allCompleted ? '100% completed! 🏆' : 'Missions complete! 🏆'}</span>
+              </p>
+              <p className="mt-1 text-xs font-medium text-violet-100">
+                Good boy! Now you deserve your birthday gift. 😚❤️
+              </p>
+            </motion.div>
+          )}
+
+          {/* Glowing climax button (locked until missions complete) */}
           <motion.button
             type="button"
             whileHover={{ scale: 1.04, y: -2 }}
             whileTap={{ scale: 0.96 }}
             onClick={openVault}
-            className="btn-vault-glow shimmer-sweep relative mt-8 inline-flex w-full max-w-sm items-center justify-center gap-2.5 overflow-hidden rounded-full border border-amber-200/70 bg-gradient-to-r from-violet-600 via-fuchsia-500 to-amber-500 px-6 py-4 text-sm font-extrabold tracking-wide text-white sm:px-8 sm:py-4.5 sm:text-base cursor-pointer"
+            className={`shimmer-sweep relative mt-7 inline-flex w-full max-w-sm cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-full border px-6 py-4 text-sm font-extrabold tracking-wide text-white sm:px-8 sm:py-4.5 sm:text-base ${
+              canUnlockGift
+                ? 'btn-vault-glow border-amber-200/70 bg-gradient-to-r from-violet-600 via-fuchsia-500 to-amber-500'
+                : 'border-violet-300/30 bg-white/10 text-violet-200 hover:border-amber-300/50'
+            }`}
           >
-            <Gift className="h-5 w-5 shrink-0" />
-            <span>{GIFT_VAULT.buttonLabel}</span>
+            {canUnlockGift ? (
+              <Gift className="h-5 w-5 shrink-0" />
+            ) : (
+              <Lock className="h-5 w-5 shrink-0 text-amber-300" />
+            )}
+            <span>
+              {canUnlockGift
+                ? GIFT_VAULT.buttonLabel
+                : `Locked (${completedCount}/${totalCount} Missions Done)`}
+            </span>
           </motion.button>
+
+          {/* Cheeky warning if trying to skip missions */}
+          <AnimatePresence>
+            {lockedWarning && !canUnlockGift && (
+              <motion.div
+                initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6 }}
+                className="mx-auto mt-4 max-w-sm rounded-2xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-center"
+              >
+                <p className="text-sm font-bold text-rose-200">
+                  Ahaaa! Trying to skip my hard work? 😒
+                </p>
+                <p className="mt-0.5 text-xs text-rose-100/90">
+                  Go back and finish your birthday missions, baby!
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIsChecklistOpen(true)}
+                  className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-full border border-amber-300/40 bg-amber-400/15 px-3 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25"
+                >
+                  Open Mission Checklist
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
         {/* Mysterious Secret Gift Teaser (no spoilers!) */}
@@ -101,7 +172,7 @@ export default function GiftVault() {
             <h3 className="font-display text-lg font-bold text-white sm:text-xl">
               {GIFT_VAULT.teaserTitle}
             </h3>
-            <span aria-hidden="true" className="text-lg">🏎️</span>
+            <span aria-hidden="true" className="text-lg">🎁</span>
           </div>
 
           <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed font-medium text-violet-100/90 sm:text-base">
