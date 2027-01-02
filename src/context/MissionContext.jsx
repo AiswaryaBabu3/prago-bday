@@ -8,7 +8,6 @@ export const MISSIONS = [
   { id: 'explore_memories', label: 'Explore all 4 memories', targetId: 'wrapped' },
   { id: 'complete_quiz', label: 'Complete the quiz', targetId: 'quiz' },
   { id: 'open_letter', label: 'Open my letter', targetId: 'letter' },
-  { id: 'listen_voice', label: 'Listen to my voice 💌', targetId: 'letter' },
   { id: 'unlock_gift', label: 'Unlock your gift', targetId: 'vault' },
 ];
 
