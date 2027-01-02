@@ -31,7 +31,7 @@ export default function MusicPlayer({ visible = true }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 24, scale: 0.94 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2 sm:right-6 sm:bottom-6"
+      className="fixed right-4 bottom-16 z-50 flex flex-col items-end gap-2 sm:right-6 sm:bottom-20"
     >
       {/* Expandable volume drawer */}
       <AnimatePresence>
